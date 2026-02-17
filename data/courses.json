@@ -1,0 +1,50 @@
+[
+  {
+    "topic": "Data Science",
+    "modules": [
+      {"name": "Python Basics", "subtopics": ["Variables & Data Types", "Control Flow", "Functions", "Libraries (NumPy, Pandas)"], "hours": 12, "difficulty": "easy", "prerequisites": []},
+      {"name": "Statistics & Probability", "subtopics": ["Descriptive Statistics", "Probability Distributions", "Hypothesis Testing", "Correlation & Regression"], "hours": 15, "difficulty": "medium", "prerequisites": ["Python Basics"]},
+      {"name": "Data Analysis & Visualization", "subtopics": ["Pandas DataFrames", "Data Cleaning", "Matplotlib & Seaborn", "Exploratory Data Analysis"], "hours": 12, "difficulty": "medium", "prerequisites": ["Python Basics", "Statistics & Probability"]},
+      {"name": "Machine Learning", "subtopics": ["Supervised Learning", "Unsupervised Learning", "Model Evaluation", "Scikit-learn"], "hours": 20, "difficulty": "hard", "prerequisites": ["Statistics & Probability", "Data Analysis & Visualization"]},
+      {"name": "Deep Learning Intro", "subtopics": ["Neural Networks", "TensorFlow/Keras Basics", "CNNs", "RNNs"], "hours": 15, "difficulty": "hard", "prerequisites": ["Machine Learning"]},
+      {"name": "Capstone Project", "subtopics": ["Problem Definition", "Data Collection", "Model Building", "Presentation"], "hours": 10, "difficulty": "hard", "prerequisites": ["Machine Learning"]}
+    ],
+    "resources": ["Kaggle Learn", "StatQuest YouTube", "Python Data Science Handbook"]
+  },
+  {
+    "topic": "Web Development",
+    "modules": [
+      {"name": "HTML & CSS", "subtopics": ["HTML Structure", "CSS Selectors", "Flexbox & Grid", "Responsive Design"], "hours": 10, "difficulty": "easy", "prerequisites": []},
+      {"name": "JavaScript Fundamentals", "subtopics": ["Variables & Types", "DOM Manipulation", "Events", "Async/Await & Fetch"], "hours": 15, "difficulty": "medium", "prerequisites": ["HTML & CSS"]},
+      {"name": "React Basics", "subtopics": ["Components", "State & Props", "Hooks", "Routing"], "hours": 18, "difficulty": "medium", "prerequisites": ["JavaScript Fundamentals"]},
+      {"name": "Backend with Node.js", "subtopics": ["Express.js", "REST APIs", "Authentication", "Database Integration"], "hours": 18, "difficulty": "medium", "prerequisites": ["JavaScript Fundamentals"]},
+      {"name": "Databases", "subtopics": ["SQL Basics", "MongoDB", "ORMs", "Data Modeling"], "hours": 12, "difficulty": "medium", "prerequisites": []},
+      {"name": "Full-Stack Project", "subtopics": ["Planning", "Frontend", "Backend", "Deployment"], "hours": 15, "difficulty": "hard", "prerequisites": ["React Basics", "Backend with Node.js", "Databases"]}
+    ],
+    "resources": ["MDN Web Docs", "freeCodeCamp", "The Odin Project"]
+  },
+  {
+    "topic": "Machine Learning",
+    "modules": [
+      {"name": "Math Foundations", "subtopics": ["Linear Algebra", "Calculus", "Probability", "Optimization"], "hours": 20, "difficulty": "hard", "prerequisites": []},
+      {"name": "Python for ML", "subtopics": ["NumPy", "Pandas", "Matplotlib", "Scikit-learn Basics"], "hours": 10, "difficulty": "easy", "prerequisites": []},
+      {"name": "Supervised Learning", "subtopics": ["Linear Regression", "Logistic Regression", "Decision Trees", "SVMs", "Ensemble Methods"], "hours": 18, "difficulty": "medium", "prerequisites": ["Math Foundations", "Python for ML"]},
+      {"name": "Unsupervised Learning", "subtopics": ["Clustering", "Dimensionality Reduction", "Anomaly Detection"], "hours": 12, "difficulty": "medium", "prerequisites": ["Supervised Learning"]},
+      {"name": "Deep Learning", "subtopics": ["Neural Networks", "CNNs", "RNNs", "Transformers"], "hours": 20, "difficulty": "hard", "prerequisites": ["Supervised Learning"]},
+      {"name": "ML Project", "subtopics": ["Problem Framing", "Data Pipeline", "Training", "Evaluation", "Deployment"], "hours": 15, "difficulty": "hard", "prerequisites": ["Supervised Learning"]}
+    ],
+    "resources": ["Andrew Ng Coursera", "fast.ai", "Hands-On ML Book"]
+  },
+  {
+    "topic": "Cloud Computing",
+    "modules": [
+      {"name": "Cloud Fundamentals", "subtopics": ["IaaS/PaaS/SaaS", "AWS Overview", "Regions & Availability Zones"], "hours": 8, "difficulty": "easy", "prerequisites": []},
+      {"name": "Compute & Storage", "subtopics": ["EC2", "S3", "Lambda", "EBS"], "hours": 12, "difficulty": "medium", "prerequisites": ["Cloud Fundamentals"]},
+      {"name": "Networking & Security", "subtopics": ["VPC", "IAM", "Security Groups", "Load Balancers"], "hours": 12, "difficulty": "medium", "prerequisites": ["Cloud Fundamentals"]},
+      {"name": "Databases & Caching", "subtopics": ["RDS", "DynamoDB", "ElastiCache", "Redshift"], "hours": 10, "difficulty": "medium", "prerequisites": ["Compute & Storage"]},
+      {"name": "DevOps & CI/CD", "subtopics": ["Docker", "Kubernetes", "CodePipeline", "Terraform"], "hours": 15, "difficulty": "hard", "prerequisites": ["Compute & Storage"]},
+      {"name": "Cloud Project", "subtopics": ["Architecture Design", "Implementation", "Monitoring", "Cost Optimization"], "hours": 12, "difficulty": "hard", "prerequisites": ["Networking & Security", "DevOps & CI/CD"]}
+    ],
+    "resources": ["AWS Documentation", "A Cloud Guru", "AWS Skill Builder"]
+  }
+]
