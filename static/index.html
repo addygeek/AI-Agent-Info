@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Learning Planner</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; }
+header { background: #1e293b; padding: 16px 24px; border-bottom: 1px solid #334155; display: flex; align-items: center; gap: 12px; }
+header h1 { font-size: 1.25rem; color: #38bdf8; }
+header span { font-size: 0.85rem; color: #94a3b8; }
+.container { flex: 1; display: flex; overflow: hidden; }
+.chat-panel { flex: 1; display: flex; flex-direction: column; }
+.messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.msg { max-width: 85%; padding: 12px 16px; border-radius: 12px; line-height: 1.5; font-size: 0.9rem; }
+.msg.user { align-self: flex-end; background: #2563eb; color: white; border-bottom-right-radius: 4px; }
+.msg.bot { align-self: flex-start; background: #1e293b; border: 1px solid #334155; border-bottom-left-radius: 4px; }
+.msg.bot .schedule-table { width: 100%; margin-top: 10px; border-collapse: collapse; font-size: 0.8rem; }
+.msg.bot .schedule-table th, .msg.bot .schedule-table td { padding: 6px 10px; border: 1px solid #334155; text-align: left; }
+.msg.bot .schedule-table th { background: #0f172a; color: #38bdf8; }
+.msg.bot .schedule-table tr:nth-child(even) { background: #0f172a44; }
+.input-area { padding: 16px 20px; background: #1e293b; border-top: 1px solid #334155; }
+.input-form { display: flex; gap: 8px; }
+.input-form input, .input-form select { background: #0f172a; border: 1px solid #334155; color: #e2e8f0; padding: 10px 14px; border-radius: 8px; font-size: 0.9rem; }
+.input-form input[type="text"] { flex: 1; }
+.input-form input[type="number"] { width: 70px; }
+.input-form select { width: 120px; }
+.input-form button { background: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+.input-form button:hover { background: #1d4ed8; }
+.input-form button:disabled { background: #475569; cursor: not-allowed; }
+.side-panel { width: 340px; background: #1e293b; border-left: 1px solid #334155; overflow-y: auto; padding: 16px; display: none; }
+.side-panel.active { display: block; }
+.side-panel h3 { color: #38bdf8; margin-bottom: 12px; font-size: 1rem; }
+.progress-bar { background: #0f172a; border-radius: 8px; height: 8px; margin: 8px 0 16px; }
+.progress-bar .fill { background: #22c55e; height: 100%; border-radius: 8px; transition: width 0.3s; }
+.stat { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #334155; font-size: 0.85rem; }
+.feedback-form { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.feedback-form label { font-size: 0.85rem; color: #94a3b8; }
+.feedback-form input, .feedback-form select, .feedback-form textarea { background: #0f172a; border: 1px solid #334155; color: #e2e8f0; padding: 8px; border-radius: 6px; font-size: 0.85rem; }
+.feedback-form textarea { resize: vertical; min-height: 60px; }
+.feedback-form button { background: #22c55e; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+.loading { display: inline-block; }
+.loading::after { content: ''; display: inline-block; width: 16px; height: 16px; border: 2px solid #38bdf8; border-top-color: transparent; border-radius: 50%; animation: spin 0.6s linear infinite; margin-left: 8px; vertical-align: middle; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+.tag.easy { background: #166534; color: #86efac; }
+.tag.medium { background: #854d0e; color: #fde047; }
+.tag.hard { background: #991b1b; color: #fca5a5; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Adaptive AI Learning Planner</h1>
+  <span>Powered by Google Gemini + LangGraph</span>
+</header>
+<div class="container">
+  <div class="chat-panel">
+    <div class="messages" id="messages">
+      <div class="msg bot">Welcome! Tell me your learning goal. For example: <strong>"Learn Data Science in 30 days with 3 hours daily"</strong></div>
+    </div>
+    <div class="input-area">
+      <div class="input-form" id="goalForm">
+        <input type="text" id="goalInput" placeholder="Enter your learning goal..." autofocus>
+        <input type="number" id="daysInput" value="30" min="1" max="365" title="Days">
+        <input type="number" id="hoursInput" value="3" min="0.5" max="16" step="0.5" title="Hours/day">
+        <select id="difficultyInput" title="Level">
+          <option value="beginner">Beginner</option>
+          <option value="intermediate" selected>Intermediate</option>
+          <option value="advanced">Advanced</option>
+        </select>
+        <button id="submitBtn" onclick="submitGoal()">Plan</button>
+      </div>
+    </div>
+  </div>
+  <div class="side-panel" id="sidePanel">
+    <h3>Progress</h3>
+    <div class="progress-bar"><div class="fill" id="progressFill" style="width:0%"></div></div>
+    <div id="stats"></div>
+    <h3 style="margin-top:20px">Submit Feedback</h3>
+    <div class="feedback-form" id="feedbackForm">
+      <label>Day Number</label>
+      <input type="number" id="fbDay" min="1" value="1">
+      <label>Completed?</label>
+      <select id="fbCompleted"><option value="true">Yes</option><option value="false" selected>No</option></select>
+      <label>Difficulty (1-5)</label>
+      <input type="number" id="fbDifficulty" min="1" max="5" value="3">
+      <label>Comments</label>
+      <textarea id="fbComments" placeholder="Any feedback..."></textarea>
+      <button onclick="submitFeedback()">Submit Feedback</button>
+      <button style="background:#2563eb;margin-top:4px" onclick="revisePlan()">Revise Plan</button>
+    </div>
+  </div>
+</div>
+<script>
+let currentPlanId = null;
+
+function addMsg(text, sender) {
+  const div = document.createElement('div');
+  div.className = `msg ${sender}`;
+  div.innerHTML = text;
+  document.getElementById('messages').appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth' });
+}
+
+function scheduleToHTML(schedule) {
+  if (!schedule || !schedule.length) return '<em>No schedule generated.</em>';
+  let html = '<table class="schedule-table"><tr><th>Day</th><th>Topic</th><th>Details</th><th>Hours</th><th>Difficulty</th></tr>';
+  schedule.forEach(s => {
+    const tag = `<span class="tag ${s.difficulty}">${s.difficulty}</span>`;
+    html += `<tr><td>${s.day}</td><td>${s.topic}</td><td>${s.subtopics}</td><td>${s.hours}h</td><td>${tag}</td></tr>`;
+  });
+  html += '</table>';
+  return html;
+}
+
+function modulesToHTML(modules) {
+  if (!modules || !modules.length) return '';
+  let html = '<strong>Modules:</strong><ul>';
+  modules.forEach(m => { html += `<li>${m.name} (${m.estimated_hours}h) — ${m.subtopics.join(', ')}</li>`; });
+  html += '</ul>';
+  return html;
+}
+
+async function submitGoal() {
+  const goal = document.getElementById('goalInput').value.trim();
+  if (!goal) return;
+  const days = parseInt(document.getElementById('daysInput').value);
+  const hours = parseFloat(document.getElementById('hoursInput').value);
+  const difficulty = document.getElementById('difficultyInput').value;
+
+  addMsg(goal + ` <em>(${days} days, ${hours}h/day, ${difficulty})</em>`, 'user');
+  document.getElementById('goalInput').value = '';
+  document.getElementById('submitBtn').disabled = true;
+
+  addMsg('<span class="loading">Generating your personalized learning plan</span>', 'bot');
+
+  try {
+    const res = await fetch('/api/plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ goal, total_days: days, daily_hours: hours, difficulty })
+    });
+    // Remove loading message
+    document.getElementById('messages').lastChild.remove();
+
+    if (!res.ok) {
+      const err = await res.json();
+      addMsg('Error: ' + (err.detail || 'Something went wrong'), 'bot');
+      return;
+    }
+    const plan = await res.json();
+    currentPlanId = plan.id;
+
+    let html = `<strong>Learning Plan: ${plan.goal}</strong><br><br>`;
+    html += modulesToHTML(plan.modules);
+    html += '<br><strong>Day-wise Schedule:</strong><br>';
+    html += scheduleToHTML(plan.schedule);
+    addMsg(html, 'bot');
+
+    document.getElementById('sidePanel').classList.add('active');
+    updateProgress();
+  } catch (e) {
+    document.getElementById('messages').lastChild.remove();
+    addMsg('Error: Could not connect to server.', 'bot');
+  } finally {
+    document.getElementById('submitBtn').disabled = false;
+  }
+}
+
+async function updateProgress() {
+  if (!currentPlanId) return;
+  try {
+    const res = await fetch(`/api/plan/${currentPlanId}/progress`);
+    const p = await res.json();
+    document.getElementById('progressFill').style.width = p.completion_percentage + '%';
+    document.getElementById('stats').innerHTML = `
+      <div class="stat"><span>Completed</span><span>${p.completed_days}/${p.total_days} days</span></div>
+      <div class="stat"><span>Hours</span><span>${p.completed_hours}/${p.total_hours}h</span></div>
+      <div class="stat"><span>Avg Difficulty</span><span>${p.average_difficulty_rating}/5</span></div>
+      <div class="stat"><span>Progress</span><span>${p.completion_percentage}%</span></div>`;
+  } catch (e) {}
+}
+
+async function submitFeedback() {
+  if (!currentPlanId) return;
+  const body = {
+    day_number: parseInt(document.getElementById('fbDay').value),
+    completed: document.getElementById('fbCompleted').value === 'true',
+    difficulty_rating: parseInt(document.getElementById('fbDifficulty').value),
+    comments: document.getElementById('fbComments').value
+  };
+  try {
+    await fetch(`/api/plan/${currentPlanId}/feedback`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    addMsg(`Feedback for Day ${body.day_number}: ${body.completed ? 'Completed' : 'Not completed'}, Difficulty ${body.difficulty_rating}/5`, 'user');
+    addMsg('Feedback recorded! You can revise your plan if needed.', 'bot');
+    document.getElementById('fbComments').value = '';
+    updateProgress();
+  } catch (e) { addMsg('Failed to submit feedback.', 'bot'); }
+}
+
+async function revisePlan() {
+  if (!currentPlanId) return;
+  addMsg('Revise my plan based on feedback', 'user');
+  addMsg('<span class="loading">Revising your plan</span>', 'bot');
+  try {
+    const res = await fetch(`/api/plan/${currentPlanId}/revise`, { method: 'POST' });
+    document.getElementById('messages').lastChild.remove();
+    if (!res.ok) { addMsg('Could not revise plan.', 'bot'); return; }
+    const plan = await res.json();
+    let html = '<strong>Revised Schedule:</strong><br>';
+    html += scheduleToHTML(plan.schedule);
+    addMsg(html, 'bot');
+    updateProgress();
+  } catch (e) {
+    document.getElementById('messages').lastChild.remove();
+    addMsg('Error revising plan.', 'bot');
+  }
+}
+
+document.getElementById('goalInput').addEventListener('keydown', e => { if (e.key === 'Enter') submitGoal(); });
+</script>
+</body>
+</html>
